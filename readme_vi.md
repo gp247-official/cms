@@ -1,6 +1,14 @@
-<p align="center">
-    <img src="https://gp247.net/logo.png" width="150">
-</p>
+```
+  _____  _____     ___  _  _   _____ 
+ / ____|  __ \   |__ \| || | |___  |
+| |  __| |__) |     ) | || |_   / / 
+| | |_ |  ___/     / /|__   _| / /  
+| |__| | |        / /_   | |  / /   
+ \_____|_|       |____|  |_| /_/    
+```
+
+> 🌐 **Ngôn ngữ:** [🇬🇧 English](readme.md) · 🇻🇳 Tiếng Việt (hiện tại)
+
 <p align="center">Mã nguồn CMS miễn phí được xây dựng bằng Laravel cho hệ thống website của bạn<br>
     <code><b>composer create-project gp247/cms</b></code></p>
 
@@ -29,15 +37,13 @@
 
 - GP247 xây dựng một hệ sinh thái mở (plugin, template), giúp người dùng nhanh chóng xây dựng CMS, PMO, thương mại điện tử, v.v., theo nhu cầu của bạn.
 
-<p align="center">
-    <img src="https://static.gp247.net/page/gp247-screen.jpg" width="100%">
-</p>
-
 ## Core Laravel:
 
-GP247 1.x
+GP247 2.x
 
-> Core Laravel framework 12.x 
+> Core Laravel framework 13.x
+>
+> Giao diện xây dựng bằng Tailwind CSS 4
 
 
 ## Cấu trúc website sử dụng GP247
@@ -58,8 +64,8 @@ GP247 1.x
     │           └── Templates(+)
     ├── resources
     │            └── views/vendor
-    │                           |── gp247-core(+) //Tùy chỉnh view core
-    │                           └── gp247-front(+) //Tùy chỉnh view front
+    │                           ├── gp247-admin(+) //Ghi đè view core
+    │                           └── gp247-front-admin(+) //Ghi đè view front
     ├── vendor
     │     ├── gp247/core
     │     └── gp247/front
@@ -117,7 +123,7 @@ Mặc định, GP247 sử dụng mysql. Cấu hình sẽ được lưu trong fil
 
 **Cập nhật gp247**
 
-Cập nhật package bằng lệnh: 
+Cập nhật các package bằng lệnh: 
 
 >`composer update gp247/core`
 
@@ -126,6 +132,14 @@ Cập nhật package bằng lệnh:
 Sau đó chạy lệnh: 
 
 >`php artisan cms:update`
+
+> **Tùy chọn — cập nhật lại asset/view đã publish.** `composer update` và `cms:update` chỉ cập nhật code trong `vendor/`; các file đã copy sang `public/GP247` và `app/GP247` **không** bị ghi đè tự động. Nếu bản phát hành mới có CSS/JS biên dịch hoặc view/template mặc định mới, hãy publish lại với `--force` (thao tác này **ghi đè** các tùy chỉnh cục bộ tại đó — hãy sao lưu trước):
+>
+> `php artisan vendor:publish --tag=gp247:core-public --force`
+>
+> `php artisan vendor:publish --tag=gp247:front-public --force`
+>
+> `php artisan vendor:publish --tag=gp247:front-view --force`
 
 **Tạo plugin:**
 
@@ -148,31 +162,41 @@ Sau đó chạy lệnh:
 
 **Tùy chỉnh view admin**
 
->`php artisan vendor:publish --tag=gp247:view-core`
+Mỗi package publish view admin vào thư mục `views/vendor/<namespace>` riêng — chỉ publish tag bạn cần:
+
+>`php artisan vendor:publish --tag=gp247:core-view` // -> views/vendor/gp247-admin
+
+>`php artisan vendor:publish --tag=gp247:front-admin` // -> views/vendor/gp247-front-admin
+
+**Tùy chỉnh template mặc định**
+
+>`php artisan vendor:publish --tag=gp247:front-view` // -> app/GP247/Templates/GP247Front
+
+>`php artisan vendor:publish --tag=gp247:front-public` // -> public/GP247/Templates/GP247Front
 
 **Ghi đè các hàm gp247_xxx**
 
->Bước 1: Thêm danh sách các hàm muốn ghi đè vào mảng `app/config/gp247_functions_except.php`
+>Bước 1: Thêm danh sách các hàm muốn ghi đè vào mảng `config/gp247_functions_except.php`
 
 >Bước 2: Tạo hàm mới trong thư mục `app/GP247/Helpers`, ví dụ `app/GP247/Helpers/myfunction.php`
 
 **Ghi đè các file controller của gp247**
 
->Bước 1: Copy các file controller muốn ghi đè trong vendor/gp247/core/src/Core/Controllers -> app/GP247/Core/Admin/Controllers
+Bạn có thể ghi đè **bất kỳ** controller nào (kể cả API controller) trong `GP247/Core` và `GP247/Front` bằng cùng một cơ chế: tạo controller tương ứng trong `app/GP247/{Core|Front}`, **kế thừa (extend) controller gốc**, và thêm `App` vào đầu namespace gốc.
 
->Bước 2: Đổi `namespace GP247\Core\Admin\Controllers` thành `namespace App\GP247\Core\Admin\Controllers`
+>Bước 1: Tạo file tương ứng trong `app/GP247/Core/...` (giữ nguyên sub-path và tên file như trong package gốc).
 
-**Ghi đè các file controller API của gp247**
+>Bước 2: Cho controller mới `extend` controller gốc từ `vendor/gp247/core/...`.
 
->Bước 1: Copy các file controller muốn ghi đè trong vendor/gp247/core/src/Api/Controllers -> app/GP247/Core/Api/Controllers
+>Bước 3: Đổi namespace từ `GP247\Core\...` thành `App\GP247\Core\...` (chỉ thêm `App` vào đầu, giữ nguyên phần còn lại).
 
->Bước 2: Đổi `namespace GP247\Core\Api\Controllers` thành `namespace App\GP247\Core\Api\Controllers`
+Cơ chế tương tự áp dụng cho `GP247\Front\*` (trở thành `App\GP247\Front\*`) và cho API controller (`GP247\Core\Api\Controllers` trở thành `App\GP247\Core\Api\Controllers`).
 
 ## Thêm route
 
 Sử dụng các hằng số prefix và middleware `GP247_ADMIN_PREFIX`, `GP247_ADMIN_MIDDLEWARE` trong khai báo route.
 
-Tham khảo: https://github.com/gp247net/core/blob/master/src/Admin/routes.php
+Tham khảo: https://github.com/gp247net/core/blob/master/src/routes.php
 
 
 

@@ -12,21 +12,23 @@ class Update extends Command
      *
      * @var string
      */
-    protected $signature = 'app:update';
+    protected $signature = 'cms:update';
 
     /**
      * The console command description.
      *
      * @var string
      */
-    protected $description = 'Command description';
+    protected $description = 'Update CMS';
 
     /**
      * Execute the console command.
      */
     public function handle()
     {
+        $this->info('Updating CMS...');
         $this->handleUpdate();
+        $this->info('CMS updated successfully');
     }
 
     public function handleUpdate()

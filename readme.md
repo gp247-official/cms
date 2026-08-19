@@ -1,6 +1,14 @@
-<p align="center">
-    <img src="https://gp247.net/logo.png" width="150">
-</p>
+```
+  _____  _____     ___  _  _   _____ 
+ / ____|  __ \   |__ \| || | |___  |
+| |  __| |__) |     ) | || |_   / / 
+| | |_ |  ___/     / /|__   _| / /  
+| |__| | |        / /_   | |  / /   
+ \_____|_|       |____|  |_| /_/    
+```
+
+> 🌐 **Language:** 🇬🇧 English (current) · [🇻🇳 Tiếng Việt](readme_vi.md)
+
 <p align="center">Free CMS source code built with Laravel for your system<br>
     <code><b>composer create-project gp247/cms</b></code></p>
 
@@ -29,15 +37,13 @@
 
 - GP247 builds an open ecosystem (plugin, template), helping users quickly build CMS, PMO, eCommerce, etc., according to your needs.
 
-<p align="center">
-    <img src="https://static.gp247.net/page/gp247-screen.jpg" width="100%">
-</p>
-
 ## Core Laravel:
 
-GP247 1.x
+GP247 2.x
 
-> Core Laravel framework 12.x 
+> Core Laravel framework 13.x
+>
+> UI built with Tailwind CSS 4
 
 
 ## Website structure using GP247
@@ -58,8 +64,8 @@ GP247 1.x
     │           └── Templates(+)
     ├── resources
     │            └── views/vendor
-    │                           |── gp247-core(+) //Customize view core
-    │                           └── gp247-front(+) //Customize view front
+    │                           ├── gp247-admin(+) //Core view overrides
+    │                           └── gp247-front-admin(+) //Front view overrides
     ├── vendor
     │     ├── gp247/core
     │     └── gp247/front
@@ -117,7 +123,7 @@ By default, GP247 uses MySQL. The configuration will be saved in the .env file a
 
 **Update GP247**
 
-Update the package using the command: 
+Update the packages using the command: 
 
 >`composer update gp247/core`
 
@@ -126,6 +132,14 @@ Update the package using the command:
 Then, run the command: 
 
 >`php artisan cms:update`
+
+> **Optional — refresh published assets/views.** `composer update` and `cms:update` only refresh the code under `vendor/`; files already copied to `public/GP247` and `app/GP247` are **not** overwritten automatically. If a new release ships updated compiled CSS/JS or default template/views, re-publish with `--force` (this **overwrites** local customizations there — back them up first):
+>
+> `php artisan vendor:publish --tag=gp247:core-public --force`
+>
+> `php artisan vendor:publish --tag=gp247:front-public --force`
+>
+> `php artisan vendor:publish --tag=gp247:front-view --force`
 
 **Create plugin:**
 
@@ -148,31 +162,41 @@ To create a zip file template:
 
 **Customize admin view**
 
->`php artisan vendor:publish --tag=gp247:view-core`
+Each package publishes its admin views into its own `views/vendor/<namespace>` folder — publish only the tag you need:
+
+>`php artisan vendor:publish --tag=gp247:core-view` // -> views/vendor/gp247-admin
+
+>`php artisan vendor:publish --tag=gp247:front-admin` // -> views/vendor/gp247-front-admin
+
+**Customize the default template**
+
+>`php artisan vendor:publish --tag=gp247:front-view` // -> app/GP247/Templates/GP247Front
+
+>`php artisan vendor:publish --tag=gp247:front-public` // -> public/GP247/Templates/GP247Front
 
 **Override gp247_xxx functions**
 
->Step 1: Add the list of functions you want to override to the array in `app/config/gp247_functions_except.php`
+>Step 1: Add the list of functions you want to override to the array in `config/gp247_functions_except.php`
 
 >Step 2: Create a new function in the `app/GP247/Helpers` directory, for example `app/GP247/Helpers/myfunction.php`
 
 **Override gp247 controller files**
 
->Step 1: Copy the controller files you want to override from vendor/gp247/core/src/Core/Controllers -> app/GP247/Core/Admin/Controllers
+You can override **any** controller (including API controllers) in `GP247/Core` and `GP247/Front` using the same mechanism: create the corresponding controller in `app/GP247/{Core|Front}`, **extend the original controller**, and prepend `App` to the original namespace.
 
->Step 2: Change `namespace GP247\Core\Admin\Controllers` to `namespace App\GP247\Core\Admin\Controllers`
+>Step 1: Create the matching file under `app/GP247/Core/...` (keep the same sub-path and filename as in the original package).
 
-**Override gp247 API controller files**
+>Step 2: Make the new controller `extend` the original controller from `vendor/gp247/core/...`.
 
->Step 1: Copy the controller files you want to override from vendor/gp247/core/src/Api/Controllers -> app/GP247/Core/Api/Controllers
+>Step 3: Change the namespace from `GP247\Core\...` to `App\GP247\Core\...` (just prepend `App`, keep the rest as-is).
 
->Step 2: Change `namespace GP247\Core\Api\Controllers` to `namespace App\GP247\Core\Api\Controllers`
+The same pattern applies to `GP247\Front\*` (becoming `App\GP247\Front\*`) and to API controllers (`GP247\Core\Api\Controllers` becomes `App\GP247\Core\Api\Controllers`).
 
 ## Add route
 
 Use prefix and middleware constants `GP247_ADMIN_PREFIX`, `GP247_ADMIN_MIDDLEWARE` in route declaration.
 
-Reference: https://github.com/gp247net/core/blob/master/src/Admin/routes.php
+Reference: https://github.com/gp247net/core/blob/master/src/routes.php
 
 
 

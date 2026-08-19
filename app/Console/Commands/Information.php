@@ -11,14 +11,14 @@ class Information extends Command
      *
      * @var string
      */
-    protected $signature = 'app:information';
+    protected $signature = 'cms:info';
 
     /**
      * The console command description.
      *
      * @var string
      */
-    protected $description = 'Command description';
+    protected $description = 'Information CMS';
 
     /**
      * Execute the console command.
