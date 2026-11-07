@@ -10,7 +10,7 @@
 > 🌐 **Language:** 🇬🇧 English (current) · [🇻🇳 Tiếng Việt](readme_vi.md)
 
 <p align="center">Free CMS source code built with Laravel for your system<br>
-    <code><b>composer create-project gp247/cms</b></code></p>
+    <code><b>composer create-project gp247/cms my-site "^3.0"</b></code></p>
 
 
 <p align="center">
@@ -39,7 +39,7 @@
 
 ## Core Laravel:
 
-GP247 2.x
+GP247 3.x
 
 > Core Laravel framework 13.x
 >
@@ -73,79 +73,99 @@ GP247 2.x
 
 
 ## Quick Installation Guide
-- **Step 1**: 
 
-  Run the command: 
-  >`composer create-project gp247/cms website-folder`
+**Requirements:** PHP 8.3 or later, Composer 2, MySQL or MariaDB.
 
-- **Step 2**: Check the configuration in the .env file
+1. Check which PHP Composer runs on:
 
-  Ensure that the database configuration and APP_KEY information in the .env file are complete.
+   ```bash
+   composer diagnose
+   ```
 
-  If the APP_KEY is not set, use the following command to generate it: 
-  >`php artisan key:generate`
+   The `PHP version` line must be **8.3 or later**.
 
-- **Step 3**: Configure database
-  
-By default, GP247 uses MySQL. The configuration will be saved in the .env file as follows:
+   > ⚠️ With an older PHP, Composer does **not** fail — it quietly installs an old, unsupported CMS version. Always keep `"^3.0"` in the command of step 2 so Composer fails clearly instead.
+
+2. Create the project (replace `my-site` with the folder name you want):
+
+   ```bash
+   composer create-project gp247/cms my-site "^3.0"
+   cd my-site
+   ```
+
+   This creates the `.env` file and the `APP_KEY` for you.
+
+3. Create an empty database, then open `.env` and set the database section to match it:
+
+   ```env
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=your_database
+   DB_USERNAME=your_username
+   DB_PASSWORD=your_password
+   ```
+
+4. Install GP247 CMS:
+
+   ```bash
+   php artisan gp247:install
+   ```
+
+   The command asks for confirmation — type `yes`. When it finishes it prints the admin path and the sign-in account.
+
+5. Open your browser:
+
+   | Page | Address | Sign in |
+   |---|---|---|
+   | Website | `http://your-domain` | — |
+   | Admin | `http://your-domain/gp247_admin` | `admin` / `admin` |
+
+   > 🔑 **Change the `admin` password right after your first sign-in.**
+
+Check the setup after installing:
+
+```bash
+php artisan gp247:doctor
 ```
-  DB_CONNECTION=mysql
-  DB_HOST=127.0.0.1
-  DB_PORT=3306
-  DB_DATABASE=gp247
-  DB_USERNAME=root
-  DB_PASSWORD=
-```
-
-  If you want to use SQLite for quick testing, please change the connection in the .env file to sqlite, and comment out the DB_HOST, DB_PORT, DB_DATABASE, DB_USERNAME, DB_PASSWORD lines.
-  
-```
-    DB_CONNECTION=sqlite
-    #DB_HOST=127.0.0.1
-    #DB_PORT=3306
-    #DB_DATABASE=gp247
-    #DB_USERNAME=root
-    #DB_PASSWORD=
-```
-
-
-- **Step 4**: Install GP247 CMS
-
-  Run the command: 
-  >`php artisan cms:install`
 
 
 ## Useful information:
 
 **View GP247 version**
 
->`php artisan cms:info`
+>`php artisan gp247:info`
 
 **Update GP247**
 
-Update the packages using the command: 
+1. **Back up** the database and the `app/GP247`, `public/GP247` folders before updating.
+2. Get the new code:
 
->`composer update gp247/core`
+   ```bash
+   composer update gp247/core gp247/front
+   ```
 
->`composer update gp247/front`
+3. Apply the changes to the site (safe: no data is deleted, translations and templates you edited are not overwritten):
 
-Then, run the command: 
+   ```bash
+   php artisan gp247:update
+   ```
 
->`php artisan cms:update`
+4. Check the result:
 
-> **Optional — refresh published assets/views.** `composer update` and `cms:update` only refresh the code under `vendor/`; files already copied to `public/GP247` and `app/GP247` are **not** overwritten automatically. If a new release ships updated compiled CSS/JS or default template/views, re-publish with `--force` (this **overwrites** local customizations there — back them up first):
->
-> `php artisan vendor:publish --tag=gp247:core-public --force`
->
-> `php artisan vendor:publish --tag=gp247:front-public --force`
->
-> `php artisan vendor:publish --tag=gp247:front-view --force`
+   ```bash
+   php artisan gp247:info
+   ```
+
+> ⚠️ Running `composer update` alone is **not enough** — always run step 3 as well.
+
+Advanced options (overwrite translations with `--overwrite-lang`, refresh assets/views with `--publish=…`) can **overwrite your customizations** — read the [GP247 update guide](https://gp247.net/en/docs/system/how-to-update-gp247.html) before using them.
 
 **Create plugin:**
 
 >`php artisan gp247:make-plugin  --name=PluginName`
 
-To create a zip file plugin:
+To create a plugin zip file:
 
 >`php artisan gp247:make-plugin  --name=PluginName --download=1`
 
@@ -153,7 +173,7 @@ To create a zip file plugin:
 
 >`php artisan gp247:make-template  --name=TemplateName`
 
-To create a zip file template:
+To create a template zip file:
 
 >`php artisan gp247:make-template  --name=TemplateName --download=1`
 
@@ -170,9 +190,9 @@ Each package publishes its admin views into its own `views/vendor/<namespace>` f
 
 **Customize the default template**
 
->`php artisan vendor:publish --tag=gp247:front-view` // -> app/GP247/Templates/GP247Front
+The default `GP247Front` template is loaded **straight from the package**, so every file you have not published picks up new versions when you update. Publish only the file you need to change, for example the home page:
 
->`php artisan vendor:publish --tag=gp247:front-public` // -> public/GP247/Templates/GP247Front
+>`php artisan gp247:template-publish GP247Front --file=screen/home.blade.php` // -> app/GP247/Templates/GP247Front/screen/home.blade.php
 
 **Override gp247_xxx functions**
 

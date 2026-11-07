@@ -10,7 +10,7 @@
 > 🌐 **Ngôn ngữ:** [🇬🇧 English](readme.md) · 🇻🇳 Tiếng Việt (hiện tại)
 
 <p align="center">Mã nguồn CMS miễn phí được xây dựng bằng Laravel cho hệ thống website của bạn<br>
-    <code><b>composer create-project gp247/cms</b></code></p>
+    <code><b>composer create-project gp247/cms my-site "^3.0"</b></code></p>
 
 
 <p align="center">
@@ -39,7 +39,7 @@
 
 ## Core Laravel:
 
-GP247 2.x
+GP247 3.x
 
 > Core Laravel framework 13.x
 >
@@ -74,72 +74,93 @@ GP247 2.x
 
 
 ## Hướng dẫn cài đặt nhanh
-- **Bước 1**: 
 
-  Thực hiện lệnh: 
-  >`composer create-project gp247/cms website-folder`
+**Yêu cầu:** PHP 8.3 trở lên, Composer 2, MySQL hoặc MariaDB.
 
-- **Bước 2**: Kiểm tra cấu hình trong file .env
+1. Kiểm tra Composer đang chạy bằng PHP nào:
 
-  Đảm bảo thông tin cấu hình database và APP_KEY trong file .env đã đầy đủ.
+   ```bash
+   composer diagnose
+   ```
 
-  Nếu APP_KEY chưa được thiết lập, sử dụng lệnh sau để tạo: 
-  >`php artisan key:generate`
+   Dòng `PHP version` phải là **8.3 trở lên**.
 
-- **Bước 3**: Cấu hình database
-  
-Mặc định, GP247 sử dụng mysql. Cấu hình sẽ được lưu trong file .env như sau:
+   > ⚠️ Nếu PHP cũ hơn, Composer **không báo lỗi** mà lặng lẽ cài một bản CMS cũ không còn được hỗ trợ. Luôn giữ `"^3.0"` trong lệnh ở bước 2 để Composer báo lỗi rõ ràng thay vì cài nhầm.
+
+2. Tạo dự án (thay `my-site` bằng tên thư mục bạn muốn):
+
+   ```bash
+   composer create-project gp247/cms my-site "^3.0"
+   cd my-site
+   ```
+
+   Lệnh tự tạo file `.env` và `APP_KEY`.
+
+3. Tạo một database trống, rồi mở file `.env` và sửa phần database cho khớp:
+
+   ```env
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=ten_database
+   DB_USERNAME=ten_dang_nhap
+   DB_PASSWORD=mat_khau
+   ```
+
+4. Khởi tạo GP247 CMS:
+
+   ```bash
+   php artisan gp247:install
+   ```
+
+   Lệnh hỏi xác nhận, gõ `yes`. Khi xong, màn hình in ra đường dẫn trang quản trị và tài khoản đăng nhập.
+
+5. Mở trình duyệt:
+
+   | Trang | Địa chỉ | Đăng nhập |
+   |---|---|---|
+   | Website | `http://ten-mien-cua-ban` | — |
+   | Quản trị | `http://ten-mien-cua-ban/gp247_admin` | `admin` / `admin` |
+
+   > 🔑 **Đổi mật khẩu `admin` ngay sau lần đăng nhập đầu tiên.**
+
+Kiểm tra cấu hình sau khi cài:
+
+```bash
+php artisan gp247:doctor
 ```
-  DB_CONNECTION=mysql
-  DB_HOST=127.0.0.1
-  DB_PORT=3306
-  DB_DATABASE=gp247
-  DB_USERNAME=root
-  DB_PASSWORD=
-```
-
-  Nếu bạn muốn sử dụng sqlite để kiểm tra nhanh, vui lòng thay đổi connection trong file .env thành sqlite, và comment các dòng DB_HOST, DB_PORT, DB_DATABASE, DB_USERNAME, DB_PASSWORD.
-  
-```
-    DB_CONNECTION=sqlite
-    #DB_HOST=127.0.0.1
-    #DB_PORT=3306
-    #DB_DATABASE=gp247
-    #DB_USERNAME=root
-    #DB_PASSWORD=
-```
-
-- **Bước 4**: Cài đặt GP247 CMS
-
-  Chạy lệnh: 
-  >`php artisan cms:install`
 
 
 ## Thông tin hữu ích:
 
 **Xem phiên bản GP247**
 
->`php artisan cms:info`
+>`php artisan gp247:info`
 
-**Cập nhật gp247**
+**Cập nhật GP247**
 
-Cập nhật các package bằng lệnh: 
+1. **Sao lưu** database và thư mục `app/GP247`, `public/GP247` trước khi cập nhật.
+2. Tải mã nguồn mới:
 
->`composer update gp247/core`
+   ```bash
+   composer update gp247/core gp247/front
+   ```
 
->`composer update gp247/front`
+3. Áp dụng thay đổi lên site (an toàn, không xóa dữ liệu, không ghi đè bản dịch hay template bạn đã sửa):
 
-Sau đó chạy lệnh: 
+   ```bash
+   php artisan gp247:update
+   ```
 
->`php artisan cms:update`
+4. Kiểm tra lại:
 
-> **Tùy chọn — cập nhật lại asset/view đã publish.** `composer update` và `cms:update` chỉ cập nhật code trong `vendor/`; các file đã copy sang `public/GP247` và `app/GP247` **không** bị ghi đè tự động. Nếu bản phát hành mới có CSS/JS biên dịch hoặc view/template mặc định mới, hãy publish lại với `--force` (thao tác này **ghi đè** các tùy chỉnh cục bộ tại đó — hãy sao lưu trước):
->
-> `php artisan vendor:publish --tag=gp247:core-public --force`
->
-> `php artisan vendor:publish --tag=gp247:front-public --force`
->
-> `php artisan vendor:publish --tag=gp247:front-view --force`
+   ```bash
+   php artisan gp247:info
+   ```
+
+> ⚠️ Chỉ chạy `composer update` là **chưa đủ** — luôn chạy thêm bước 3.
+
+Tùy chọn nâng cao (ghi đè bản dịch bằng `--overwrite-lang`, làm mới asset/view bằng `--publish=…`) có thể **ghi đè tùy biến của bạn** — đọc kỹ [Hướng dẫn cập nhật GP247](https://gp247.net/vi/docs/system/how-to-update-gp247.html) trước khi dùng.
 
 **Tạo plugin:**
 
@@ -170,9 +191,9 @@ Mỗi package publish view admin vào thư mục `views/vendor/<namespace>` riê
 
 **Tùy chỉnh template mặc định**
 
->`php artisan vendor:publish --tag=gp247:front-view` // -> app/GP247/Templates/GP247Front
+Template mặc định `GP247Front` được nạp **trực tiếp từ package**, nên file bạn chưa publish sẽ tự nhận bản mới khi cập nhật. Chỉ publish đúng file bạn cần sửa, ví dụ trang chủ:
 
->`php artisan vendor:publish --tag=gp247:front-public` // -> public/GP247/Templates/GP247Front
+>`php artisan gp247:template-publish GP247Front --file=screen/home.blade.php` // -> app/GP247/Templates/GP247Front/screen/home.blade.php
 
 **Ghi đè các hàm gp247_xxx**
 
