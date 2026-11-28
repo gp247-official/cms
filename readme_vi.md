@@ -217,7 +217,7 @@ Cơ chế tương tự áp dụng cho `GP247\Front\*` (trở thành `App\GP247\F
 
 Sử dụng các hằng số prefix và middleware `GP247_ADMIN_PREFIX`, `GP247_ADMIN_MIDDLEWARE` trong khai báo route.
 
-Tham khảo: https://github.com/gp247net/core/blob/master/src/routes.php
+Tham khảo: https://github.com/gp247-official/core/blob/master/src/routes.php
 
 
 

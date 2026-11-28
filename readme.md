@@ -216,7 +216,7 @@ The same pattern applies to `GP247\Front\*` (becoming `App\GP247\Front\*`) and t
 
 Use prefix and middleware constants `GP247_ADMIN_PREFIX`, `GP247_ADMIN_MIDDLEWARE` in route declaration.
 
-Reference: https://github.com/gp247net/core/blob/master/src/routes.php
+Reference: https://github.com/gp247-official/core/blob/master/src/routes.php
 
 
 
